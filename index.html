@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TempConvert - Modern Temperature Converter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cold-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --neutral-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --hot-gradient: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+            --primary-blue: #667eea;
+            --primary-purple: #764ba2;
+            --primary-pink: #f093fb;
+            --accent-red: #f5576c;
+            --dark-bg: #0f0e17;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --footer-bg: #1a1a2e;
+            --footer-text: #94a3b8;
+            --gold: #d4af37;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background 1s ease;
+        }
+
+        /* Amazing Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin: 2px;
+            position: relative;
+        }
+
+        ::-webkit-scrollbar-track::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, 
+                var(--primary-blue) 0%, 
+                var(--primary-purple) 50%, 
+                var(--primary-pink) 100%);
+            border-radius: 10px;
+            opacity: 0.3;
+            animation: scrollbarTrackGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes scrollbarTrackGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.5; }
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, 
+                var(--primary-blue) 0%, 
+                var(--primary-purple) 30%, 
+                var(--primary-pink) 60%, 
+                var(--accent-red) 100%);
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 0 10px rgba(102, 126, 234, 0.3),
+                inset 0 0 5px rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar-thumb::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.4), 
+                transparent);
+            animation: scrollbarThumbShine 2s linear infinite;
+        }
+
+        @keyframes scrollbarThumbShine {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, 
+                var(--primary-purple) 0%, 
+                var(--primary-pink) 30%, 
+                var(--accent-red) 60%, 
+                var(--primary-blue) 100%);
+            box-shadow: 
+                0 0 20px rgba(102, 126, 234, 0.5),
+                0 0 30px rgba(102, 126, 234, 0.3),
+                inset 0 0 10px rgba(255, 255, 255, 0.3);
+            transform: scaleY(1.2);
+        }
+
+        ::-webkit-scrollbar-thumb:active {
+            background: linear-gradient(180deg, 
+                var(--accent-red) 0%, 
+                var(--primary-blue) 30%, 
+                var(--primary-purple) 60%, 
+                var(--primary-pink) 100%);
+            box-shadow: 
+                0 0 15px rgba(240, 87, 108, 0.5),
+                inset 0 0 8px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Firefox Scrollbar */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-blue) rgba(255, 255, 255, 0.1);
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            transition: all 1s ease;
+        }
+
+        .bg-cold {
+            background: linear-gradient(135deg, #0f0e17 0%, #1a1a2e 50%, #0f172a 100%);
+        }
+
+        .bg-neutral {
+            background: linear-gradient(135deg, #0f0e17 0%, #1e293b 50%, #0f172a 100%);
+        }
+
+        .bg-hot {
+            background: linear-gradient(135deg, #0f0e17 0%, #1e293b 50%, #0f172a 100%);
+        }
+
+        .weather-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            opacity: 0;
+            animation: particleFloat linear infinite;
+        }
+
+        .snowflake {
+            color: #e0f2fe;
+            font-size: 1rem;
+        }
+
+        .sunray {
+            width: 2px;
+            height: 80px;
+            background: linear-gradient(to bottom, transparent, rgba(255, 193, 7, 0.3), transparent);
+            transform-origin: top center;
+        }
+
+        @keyframes particleFloat {
+            from {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Header */
+        header {
+            padding: 1.5rem 0;
+            text-align: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .app-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--cold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .app-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Main Container */
+        .converter-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .temp-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .temp-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .temp-input.error {
+            border-color: var(--accent-red);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .error-message {
+            color: var(--accent-red);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Unit Selection */
+        .unit-selection {
+            margin-bottom: 2rem;
+        }
+
+        .unit-label {
+            display: block;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .unit-options {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .unit-option {
+            position: relative;
+        }
+
+        .unit-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .unit-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--glass-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .unit-option input[type="radio"]:checked + .unit-label {
+            background: var(--cold-gradient);
+            border-color: var(--primary-blue);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .unit-option input[type="radio"]:checked + .unit-label.celsius {
+            background: var(--cold-gradient);
+            border-color: var(--primary-blue);
+        }
+
+        .unit-option input[type="radio"]:checked + .unit-label.fahrenheit {
+            background: var(--neutral-gradient);
+            border-color: var(--primary-pink);
+        }
+
+        .unit-option input[type="radio"]:checked + .unit-label.kelvin {
+            background: var(--hot-gradient);
+            border-color: var(--accent-red);
+        }
+
+        .unit-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .unit-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Convert Button */
+        .convert-btn {
+            padding: 1rem 3rem;
+            background: var(--cold-gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .convert-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.5s ease;
+        }
+
+        .convert-btn:hover::before {
+            left: 100%;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .convert-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .convert-btn.neutral {
+            background: var(--neutral-gradient);
+            box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3);
+        }
+
+        .convert-btn.hot {
+            background: var(--hot-gradient);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3);
+        }
+
+        /* Result Section */
+        .result-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: var(--cold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all 0.5s ease;
+        }
+
+        .result-value.neutral {
+            background: var(--neutral-gradient);
+        }
+
+        .result-value.hot {
+            background: var(--hot-gradient);
+        }
+
+        .result-unit {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .result-description {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        /* Additional Conversions */
+        .additional-results {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-card-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .result-card-unit {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Temperature Gauge */
+        .temp-gauge {
+            width: 200px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 1.5rem auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .temp-gauge-fill {
+            height: 100%;
+            background: var(--cold-gradient);
+            border-radius: 10px;
+            transition: all 0.5s ease;
+            width: 25%;
+        }
+
+        .temp-gauge-fill.neutral {
+            background: var(--neutral-gradient);
+            width: 50%;
+        }
+
+        .temp-gauge-fill.hot {
+            background: var(--hot-gradient);
+            width: 75%;
+        }
+
+        /* Thermometer */
+        .thermometer {
+            width: 60px;
+            height: 200px;
+            margin: 1rem auto;
+            position: relative;
+        }
+
+        .thermometer-body {
+            width: 30px;
+            height: 160px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--border-color);
+            border-radius: 15px 15px 20px 20px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .thermometer-mercury {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            background: var(--primary-blue);
+            border-radius: 5px 5px 0 0;
+            transition: all 0.5s ease;
+            height: 40px;
+        }
+
+        .thermometer-mercury.neutral {
+            background: var(--primary-pink);
+            height: 80px;
+        }
+
+        .thermometer-mercury.hot {
+            background: var(--accent-red);
+            height: 120px;
+        }
+
+        .thermometer-bulb {
+            width: 40px;
+            height: 40px;
+            background: var(--glass-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            margin: -10px auto 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--footer-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 0;
+            margin-top: auto;
+            position: relative;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            padding: 0 1rem;
+        }
+
+        .footer-section {
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: var(--cold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        .footer-link:hover {
+            color: var(--primary-blue);
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .footer-link i {
+            font-size: 1.2rem;
+        }
+
+        .footer-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 1rem 0;
+            background: rgba(26, 26, 46, 0.5);
+        }
+
+        .footer-copyright {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-heart {
+            color: var(--accent-red);
+            animation: heartbeat 1.5s ease infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Quick Links About Button */
+        .about-link {
+            width: 120px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .converter-container {
+                padding: 0 1rem;
+                margin: 1rem auto;
+                max-width: 100%;
+                flex: 1;
+                justify-content: center;
+                align-items: center;
+                min-height: calc(100vh - 200px);
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+                width: 90%;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            .unit-options {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .result-value {
+                font-size: 2.5rem;
+            }
+
+            .additional-results {
+                grid-template-columns: 1fr;
+            }
+
+            .temp-gauge {
+                width: 150px;
+            }
+
+            .thermometer {
+                transform: scale(0.8);
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 0 1rem;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation bg-cold" id="bgAnimation"></div>
+    <div class="weather-particles" id="weatherParticles"></div>
+
+    <!-- Header -->
+    <header>
+        <h1 class="app-title">TempConvert</h1>
+        <p class="app-subtitle">Professional Temperature Converter</p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="converter-container">
+        <!-- Input Section -->
+        <section class="input-section">
+            <div class="input-group">
+                <label class="input-label" for="tempInput">Enter Temperature</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="tempInput" 
+                            class="temp-input" 
+                            placeholder="Enter temperature value"
+                            autocomplete="off"
+                        >
+                    </div>
+                    <div class="error-message" id="errorMessage">
+                        Please enter a valid number
+                    </div>
+                </div>
+
+                <!-- Unit Selection -->
+                <div class="unit-selection">
+                    <label class="unit-label">Select Input Unit</label>
+                    <div class="unit-options">
+                        <div class="unit-option">
+                            <input type="radio" id="celsius" name="unit" value="celsius" checked>
+                            <label for="celsius" class="unit-label celsius">
+                                <span class="unit-icon">🌡️</span>
+                                Celsius
+                            </label>
+                        </div>
+                        <div class="unit-option">
+                            <input type="radio" id="fahrenheit" name="unit" value="fahrenheit">
+                            <label for="fahrenheit" class="unit-label fahrenheit">
+                                <span class="unit-icon">🌡️</span>
+                                Fahrenheit
+                            </label>
+                        </div>
+                        <div class="unit-option">
+                            <input type="radio" id="kelvin" name="unit" value="kelvin">
+                            <label for="kelvin" class="unit-label kelvin">
+                                <span class="unit-icon">🌡️</span>
+                                Kelvin
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Convert Button -->
+                <button class="convert-btn" id="convertBtn">
+                    <span id="btnText">Convert</span>
+                </button>
+            </section>
+
+            <!-- Result Section -->
+            <section class="result-section">
+                <div class="result-icon" id="resultIcon">🌡️</div>
+                <div class="result-value" id="resultValue">--</div>
+                <div class="result-unit" id="resultUnit">--</div>
+                <div class="result-description" id="resultDescription">Enter a temperature and click convert</div>
+                
+                <!-- Temperature Gauge -->
+                <div class="temp-gauge">
+                    <div class="temp-gauge-fill" id="tempGaugeFill"></div>
+                </div>
+                
+                <!-- Thermometer -->
+                <div class="thermometer">
+                    <div class="thermometer-body">
+                        <div class="thermometer-mercury" id="thermometerMercury"></div>
+                    </div>
+                    <div class="thermometer-bulb" id="thermometerBulb">💡</div>
+                </div>
+                
+                <!-- Additional Conversions -->
+                <div class="additional-results" id="additionalResults">
+                    <div class="result-card">
+                        <div class="result-card-value" id="celsiusResult">--</div>
+                        <div class="result-card-unit">°C</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-card-value" id="fahrenheitResult">--</div>
+                        <div class="result-card-unit">°F</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-card-value" id="kelvinResult">--</div>
+                        <div class="result-card-unit">K</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">TempConvert</div>
+                <div class="footer-name">Created by Syed Ali Hamza</div>
+                <div class="footer-title">Professional Temperature Converter</div>
+                <div class="footer-links">
+                    <a href="https://github.com/syedalihamza06/" class="footer-link">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/in/syedalihamza06/" class="footer-link">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <div class="footer-title">Quick Links</div>
+                <a href="https://resonant-clafoutis-c0c6e1.netlify.app/" class="footer-link about-link">
+                    <i class="fas fa-info-circle"></i>
+                    About
+                </a>
+            </div>
+            
+            <div class="footer-section">
+                <div class="footer-title">Connect With Me</div>
+                <div class="footer-links">
+                    <a href="mailto:syedalihamzanaqvi06@gmail.com" class="footer-link">
+                        <i class="fas fa-envelope"></i>
+                        Email
+                    </a>
+                    <a href="tel:+923140728850" class="footer-link">
+                        <i class="fas fa-phone"></i>
+                        Phone
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <div class="footer-copyright">
+                © 2025. All rights reserved.
+            </div>
+            <div class="footer-copyright">
+                Made with <span class="footer-heart">❤</span> and Designed By Syed Ali Hamza
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Temperature conversion functions
+        const conversions = {
+            celsiusToFahrenheit: (celsius) => (celsius * 9/5) + 32,
+            celsiusToKelvin: (celsius) => celsius + 273.15,
+            fahrenheitToCelsius: (fahrenheit) => (fahrenheit - 32) * 5/9,
+            fahrenheitToKelvin: (fahrenheit) => (fahrenheit - 32) * 5/9 + 273.15,
+            kelvinToCelsius: (kelvin) => kelvin - 273.15,
+            kelvinToFahrenheit: (kelvin) => (kelvin - 273.15) * 9/5 + 32
+        };
+
+        // DOM elements
+        const tempInput = document.getElementById('tempInput');
+        const errorMessage = document.getElementById('errorMessage');
+        const convertBtn = document.getElementById('convertBtn');
+        const btnText = document.getElementById('btnText');
+        const resultValue = document.getElementById('resultValue');
+        const resultUnit = document.getElementById('resultUnit');
+        const resultDescription = document.getElementById('resultDescription');
+        const resultIcon = document.getElementById('resultIcon');
+        const bgAnimation = document.getElementById('bgAnimation');
+        const weatherParticles = document.getElementById('weatherParticles');
+        const tempGaugeFill = document.getElementById('tempGaugeFill');
+        const thermometerMercury = document.getElementById('thermometerMercury');
+        const thermometerBulb = document.getElementById('thermometerBulb');
+        const additionalResults = document.getElementById('additionalResults');
+        const celsiusResult = document.getElementById('celsiusResult');
+        const fahrenheitResult = document.getElementById('fahrenheitResult');
+        const kelvinResult = document.getElementById('kelvinResult');
+
+        // Create weather particles
+        function createWeatherParticles() {
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle snowflake';
+                particle.innerHTML = '❄';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 20) + 's';
+                weatherParticles.appendChild(particle);
+            }
+        }
+
+        createWeatherParticles();
+
+        // Input validation
+        function validateInput(value) {
+            const num = parseFloat(value);
+            return !isNaN(num) && isFinite(num);
+        }
+
+        // Get selected unit
+        function getSelectedUnit() {
+            const selectedUnit = document.querySelector('input[name="unit"]:checked').value;
+            return selectedUnit;
+        }
+
+        // Convert temperature
+        function convertTemperature() {
+            const inputValue = tempInput.value.trim();
+            
+            if (!validateInput(inputValue)) {
+                showError();
+                return;
+            }
+            
+            hideError();
+            const temperature = parseFloat(inputValue);
+            const fromUnit = getSelectedUnit();
+            
+            let celsius, fahrenheit, kelvin;
+            
+            // Convert to Celsius first
+            switch (fromUnit) {
+                case 'celsius':
+                    celsius = temperature;
+                    fahrenheit = conversions.celsiusToFahrenheit(celsius);
+                    kelvin = conversions.celsiusToKelvin(celsius);
+                    break;
+                case 'fahrenheit':
+                    celsius = conversions.fahrenheitToCelsius(temperature);
+                    fahrenheit = temperature;
+                    kelvin = conversions.fahrenheitToKelvin(temperature);
+                    break;
+                case 'kelvin':
+                    celsius = conversions.kelvinToCelsius(temperature);
+                    fahrenheit = conversions.kelvinToFahrenheit(temperature);
+                    kelvin = temperature;
+                    break;
+            }
+            
+            // Round results
+            celsius = Math.round(celsius * 10) / 10;
+            fahrenheit = Math.round(fahrenheit * 10) / 10;
+            kelvin = Math.round(kelvin * 10) / 10;
+            
+            // Update main result (showing the first unselected unit)
+            const displayUnit = getDisplayUnit(fromUnit);
+            let displayValue, displayUnitText, displayIcon;
+            
+            switch (displayUnit) {
+                case 'celsius':
+                    displayValue = celsius;
+                    displayUnitText = '°C';
+                    displayIcon = '🌡️';
+                    break;
+                case 'fahrenheit':
+                    displayValue = fahrenheit;
+                    displayUnitText = '°F';
+                    displayIcon = '🌡️';
+                    break;
+                case 'kelvin':
+                    displayValue = kelvin;
+                    displayUnitText = 'K';
+                    displayIcon = '🌡️';
+                    break;
+            }
+            
+            resultValue.textContent = displayValue;
+            resultUnit.textContent = displayUnitText;
+            resultIcon.textContent = displayIcon;
+            
+            // Update additional results
+            celsiusResult.textContent = celsius;
+            fahrenheitResult.textContent = fahrenheit;
+            kelvinResult.textContent = kelvin;
+            
+            // Update description based on temperature
+            updateTemperatureDescription(celsius);
+            
+            // Update visual elements
+            updateVisualElements(celsius);
+            
+            // Show loading animation
+            showLoadingAnimation();
+        }
+
+        // Determine which unit to display in main result
+        function getDisplayUnit(selectedUnit) {
+            // Display the first unselected unit in the order: Celsius, Fahrenheit, Kelvin
+            switch (selectedUnit) {
+                case 'celsius':
+                    return 'fahrenheit';
+                case 'fahrenheit':
+                    return 'celsius';
+                case 'kelvin':
+                    return 'celsius';
+                default:
+                    return 'celsius';
+            }
+        }
+
+        // Update temperature description
+        function updateTemperatureDescription(celsius) {
+            let description, icon;
+            
+            if (celsius < 0) {
+                description = "Freezing cold! Bundle up and stay warm!";
+                icon = "🥶";
+            } else if (celsius < 10) {
+                description = "Cold weather. Perfect for a winter walk!";
+                icon = "🧊";
+            } else if (celsius < 20) {
+                description = "Cool and comfortable. Great weather!";
+                icon = "😊";
+            } else if (celsius < 30) {
+                description = "Pleasant temperature. Perfect day!";
+                icon = "😄";
+            } else if (celsius < 40) {
+                description = "Warm and sunny. Don't forget sunscreen!";
+                icon = "☀️";
+            } else {
+                description = "It's getting hot! Stay hydrated!";
+                icon = "🔥";
+            }
+            
+            resultDescription.textContent = description;
+            resultIcon.textContent = icon;
+        }
+
+        // Update visual elements based on temperature
+        function updateVisualElements(celsius) {
+            // Update background
+            if (celsius < 0) {
+                bgAnimation.className = 'bg-animation bg-cold';
+                createSnowParticles();
+            } else if (celsius < 25) {
+                bgAnimation.className = 'bg-animation bg-neutral';
+                createSnowParticles();
+            } else {
+                bgAnimation.className = 'bg-animation bg-hot';
+                createSunParticles();
+            }
+            
+            // Update gauge
+            const percentage = Math.min(100, Math.max(0, (celsius + 50) * 2));
+            tempGaugeFill.style.width = percentage + '%';
+            
+            if (percentage < 33) {
+                tempGaugeFill.className = 'temp-gauge-fill';
+            } else if (percentage < 66) {
+                tempGaugeFill.className = 'temp-gauge-fill neutral';
+            } else {
+                tempGaugeFill.className = 'temp-gauge-fill hot';
+            }
+            
+            // Update thermometer
+            const mercuryHeight = Math.min(100, Math.max(10, (celsius + 50) * 1.5));
+            thermometerMercury.style.height = mercuryHeight + 'px';
+            
+            if (mercuryHeight < 50) {
+                thermometerMercury.className = 'thermometer-mercury';
+                thermometerBulb.textContent = '💡';
+            } else if (mercuryHeight < 100) {
+                thermometerMercury.className = 'thermometer-mercury neutral';
+                thermometerBulb.textContent = '💡';
+            } else {
+                thermometerMercury.className = 'thermometer-mercury hot';
+                thermometerBulb.textContent = '🔥';
+            }
+        }
+
+        // Create snow particles
+        function createSnowParticles() {
+            weatherParticles.innerHTML = '';
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle snowflake';
+                particle.innerHTML = '❄';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 20) + 's';
+                weatherParticles.appendChild(particle);
+            }
+        }
+
+        // Create sun particles
+        function createSunParticles() {
+            weatherParticles.innerHTML = '';
+            const particleCount = 20;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle sunray';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particle.style.animationDuration = (5 + Math.random() * 10) + 's';
+                particle.style.transform = `rotate(${Math.random() * 30}deg)`;
+                weatherParticles.appendChild(particle);
+            }
+        }
+
+        // Show error message
+        function showError() {
+            errorMessage.style.display = 'block';
+            tempInput.classList.add('error');
+        }
+
+        // Hide error message
+        function hideError() {
+            errorMessage.style.display = 'none';
+            tempInput.classList.remove('error');
+        }
+
+        // Show loading animation
+        function showLoadingAnimation() {
+            btnText.innerHTML = '<span class="loading"></span> Converting...';
+            
+            setTimeout(() => {
+                btnText.textContent = 'Convert';
+            }, 1500);
+        }
+
+        // Event listeners
+        tempInput.addEventListener('input', () => {
+            if (tempInput.value.trim()) {
+                hideError();
+            }
+        });
+
+        tempInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                convertTemperature();
+            }
+        });
+
+        convertBtn.addEventListener('click', convertTemperature);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add initial animation
+            setTimeout(() => {
+                tempInput.focus();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
